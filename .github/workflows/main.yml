@@ -1,0 +1,31 @@
+name: build-dylib
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build arm64 dylib
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          echo "SDK=$SDK"
+          xcrun clang++ -shared -fobjc-arc -std=c++17 \
+            -target arm64-apple-ios14.0 \
+            -isysroot "$SDK" \
+            -framework Foundation -framework UIKit \
+            -O2 \
+            -o build/ywp_mod.dylib \
+            src/patch.cpp src/menu.mm
+          file build/ywp_mod.dylib
+          ls -la build/ywp_mod.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ywp_mod_dylib
+          path: build/ywp_mod.dylib
